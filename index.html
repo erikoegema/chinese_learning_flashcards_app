@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chinees Oefenen</title>
+    <!-- Link naar je nieuwe stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="header-section">
+        <h2>Chinees Oefenen</h2>
+        <div class="menu-bar">
+            <select id="chapterSelect" onchange="loadChapter()"></select>
+            <select id="modeSelect" onchange="updateCard()">
+                <option value="ch-nl">CH ➔ NL</option>
+                <option value="nl-ch">NL ➔ CH</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="card-container" onclick="flipCard()">
+        <div class="card" id="card">
+            <div class="card-face card-front" id="front"></div>
+            <div class="card-face card-back" id="back"></div>
+        </div>
+    </div>
+
+    <div class="hint">Tik op de kaart om te draaien</div>
+
+    <div class="controls">
+        <button onclick="nextCard()">Volgende</button>
+        <button onclick="shuffle()">Schudden</button>
+    </div>
+
+    <div class="progress" id="progress"></div>
+
+    <script src="woorden.js"></script>
+    <script>
+        let currentList = [];
+        let index = 0;
+
+        const select = document.getElementById('chapterSelect');
+        Object.keys(hoofdstukken).forEach(ch => {
+            let opt = document.createElement('option');
+            opt.value = ch; opt.innerHTML = ch;
+            select.appendChild(opt);
+        });
+
+        function loadChapter() {
+            currentList = [...hoofdstukken[select.value]];
+            shuffle();
+        }
+
+        function shuffle() {
+            currentList.sort(() => Math.random() - 0.5);
+            index = 0;
+            updateCard();
+        }
+
+        function updateCard() {
+            const card = document.getElementById('card');
+            card.classList.remove('is-flipped');
+            const word = currentList[index];
+            const mode = document.getElementById('modeSelect').value;
+            
+            const front = document.getElementById('front');
+            const back = document.getElementById('back');
+
+            if (mode === 'ch-nl') {
+                front.innerHTML = `<div class="hanzi">${word.hanzi}</div><div class="pinyin">${word.pinyin}</div><div class="type">${word.type}</div>`;
+                back.innerHTML = `<div class="translation">${word.trans}</div><div class="back-type">${word.type}</div>`;
+            } else {
+                front.innerHTML = `<div class="translation">${word.trans}</div><div class="type">${word.type}</div>`;
+                back.innerHTML = `<div class="hanzi">${word.hanzi}</div><div class="pinyin">${word.pinyin}</div><div class="back-type">${word.type}</div>`;
+            }
+            
+            document.getElementById('progress').innerText = `Woord ${index + 1} van ${currentList.length}`;
+        }
+
+        function flipCard() { document.getElementById('card').classList.toggle('is-flipped'); }
+        function nextCard() { 
+            index = (index + 1) % currentList.length;
+            updateCard();
+        }
+
+        loadChapter();
+    </script>
+</body>
+</html>
